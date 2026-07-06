@@ -639,6 +639,11 @@
                 <input type="text" id="clientAddress" placeholder="e.g. 123 Main Street, Colombo" spellcheck="true" oninput="updatePreview()">
             </div>
 
+            <div class="form-group full-width" id="inputGroupAdvance" style="display:none;">
+                <label for="advanceAmount">Advance Received (LKR) — deducted from Sub Total</label>
+                <input type="number" id="advanceAmount" min="0" step="0.01" placeholder="0.00" oninput="updatePreview()">
+            </div>
+
             <div class="form-group full-width">
                 <label style="color: var(--accent-glass); font-weight: 700;">⚡ Interactive DB Lookup Manager</label>
                 <div class="db-wizard-box">
@@ -1294,6 +1299,7 @@
         const priceCells = document.querySelectorAll('.price-field');
         const nameGroup = document.getElementById('inputGroupClientName');
         const addressGroup = document.getElementById('inputGroupClientAddress');
+        const advanceGroup = document.getElementById('inputGroupAdvance');
 
         if (docType === "Item list") {
             nameGroup.style.display = 'none';
@@ -1302,6 +1308,8 @@
             nameGroup.style.display = 'flex';
             addressGroup.style.display = 'flex';
         }
+
+        advanceGroup.style.display = (docType === "RECIPT") ? 'flex' : 'none';
 
         priceCells.forEach(cell => {
             cell.style.display = (docType === "Item list") ? 'none' : '';
@@ -1403,6 +1411,25 @@
                     <td class="text-right bordered">${grandTotal.toFixed(2)}</td>
                 </tr>`;
             tableBody.innerHTML += subtotalHTML;
+
+            if (docType === "RECIPT") {
+                const advance = parseFloat(document.getElementById('advanceAmount').value) || 0;
+                if (advance > 0) {
+                    const balanceDue = grandTotal - advance;
+                    let advanceHTML = `
+                        <tr class="subtotal-row">
+                            <td colspan="3"></td>
+                            <td class="text-right" style="padding-right: 12px;">Advance</td>
+                            <td class="text-right bordered">- ${advance.toFixed(2)}</td>
+                        </tr>
+                        <tr class="subtotal-row">
+                            <td colspan="3"></td>
+                            <td class="text-right" style="padding-right: 12px; font-weight:700;">Balance Due</td>
+                            <td class="text-right bordered" style="font-weight:700;">${balanceDue.toFixed(2)}</td>
+                        </tr>`;
+                    tableBody.innerHTML += advanceHTML;
+                }
+            }
         }
     }
 
